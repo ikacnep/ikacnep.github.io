@@ -37,6 +37,14 @@ tile {
     padding-left: 1em;
 }
 
+#description .item:not(.noteworthy) {
+    display: none;
+}
+
+body.show_all_items #description .item {
+    display: block;
+}
+
 body {
     margin: 8px !important;
 }

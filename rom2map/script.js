@@ -9,6 +9,7 @@ jQuery(function($) {
     $('#load_map').click(() => LoadNewMap(JSON.parse($('#definition').val())));
     $('#debug_tiles').click(DebugTiles);
     $('#tile_size').change(ChangeTileSize);
+    $('#show_all_items').change(ChangeShowAllItems);
 
     $(document).on('click', '.thing', function() {
         const thing = $(this);
@@ -35,13 +36,14 @@ jQuery(function($) {
         );
 
         const description = thing.clone().addClass(mark_id).data(thing.data());
-        description.find('.item').hide();
         $('#description').append(description);
     });
 
     if (localStorage.tile_size) {
         $('#tile_size').val(localStorage.tile_size).change();
     }
+
+    $('#show_all_items').prop('checked', localStorage.show_all_items === 'true').change();
     
     $('#input_alm').change(() => {
         var formData = new FormData();
@@ -306,6 +308,7 @@ jQuery(function($) {
 
         if (!no_exp) {
             const items = {0: {}, 1: {}}; // (is wielded?) -> full item string -> count.
+            const noteworthy = new Set(); // Full item strings of magic items that are not books or scrolls.
 
             for (let item of bag) {
                 if (item.wielded) {
@@ -342,6 +345,9 @@ jQuery(function($) {
                     }
                 }
                 items[item.wielded][item_str] = (items[item.wielded][item_str] || 0) + 1;
+                if (item.effect > 0 && !IsBookOrScroll(item.item_id)) {
+                    noteworthy.add(item_str);
+                }
             }
 
             for (let wielded of [0, 1]) {
@@ -353,7 +359,7 @@ jQuery(function($) {
                 for (let item_str of keys) {
                     const count = items[wielded][item_str];
                     const count_str = count > 1 ? `${count}x ` : '';
-                    rendered_items.append($('<div class="item"/>').text(`${drops_or_wields} ${count_str}${item_str}`));
+                    rendered_items.append($('<div class="item"/>').text(`${drops_or_wields} ${count_str}${item_str}`).toggleClass('noteworthy', noteworthy.has(item_str)));
                 }
             }
         }
@@ -605,6 +611,10 @@ jQuery(function($) {
         return power ? spell + ` at level ${power}` : spell;
     }
 
+    function IsBookOrScroll(item_id) {
+        return /\b(Book|Scroll)\b/.test(engine_data.item_names[item_id]);
+    }
+
     function DiplomacyTitle(d) {
         const suffix = (d & 0x10) ? '+view' : '';
         if (d & 0x1) {
@@ -619,6 +629,12 @@ jQuery(function($) {
     function ChangeTileSize() {
         localStorage.tile_size = $('#tile_size').val();
         document.documentElement.style.setProperty('--tile-size', localStorage.tile_size);
+    }
+
+    function ChangeShowAllItems() {
+        const checked = $('#show_all_items').prop('checked');
+        $('body').toggleClass('show_all_items', checked);
+        localStorage.show_all_items = checked;
     }
 
     function InjectStylesheet() {
