@@ -77,6 +77,30 @@ button[aria-pressed="true"] {
     background: #1a1a1a;
 }
 
+#toolbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+}
+
+#toolbar button {
+    white-space: nowrap;
+}
+
+#file-name {
+    box-sizing: border-box;
+    width: 14em;
+    padding: 4px 6px;
+    border: 1px solid #777;
+    border-radius: 2px;
+    background: #2b2b2b;
+    color: #f0f0f0;
+    font: inherit;
+}
+
+#file-name:disabled {
+    opacity: 0.45;
+}
+
 /* As tall with the tiles bar as without it (the bar comes with the Draw tool only): the view
    below must not change size with every tool switch. In a window too narrow for the tools, the
    tiles and the zoom on one line, the zoom goes onto a line of its own. */
@@ -615,10 +639,15 @@ dialog menu {
 }
 
 #player-list {
+    flex: 1 0 auto;
+    box-sizing: border-box;
+    width: 100%;
     background: #2b2b2b;
     color: #d8d8d8;
     border: 1px solid #777;
     font: inherit;
+    scrollbar-width: thin;
+    scrollbar-color: #888 #353535;
 }
 
 dialog fieldset, .entity-panel fieldset {

@@ -22,7 +22,6 @@ export const TOOLS_BAR = [
     { id: 0x8053, text: 'Define Logic: the right button sets a structure\'s or a tile\'s spell', key: 'Shift+G' },
     { id: 0x8067, text: 'Define music', key: 'Shift+M' },
     null,
-    null,
     { id: 0x801d, text: 'Grid on/off', key: 'Ctrl+G', toggle: 'grid' },
     { id: 0x8022, text: 'Randomization on/off: randomize tiles than draw', toggle: 'randomTiles' },
     null,

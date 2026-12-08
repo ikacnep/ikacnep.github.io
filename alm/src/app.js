@@ -63,6 +63,7 @@ const messagesElement = element('messages');
 const barX = element('scroll-x');
 const barY = element('scroll-y');
 const fileInput = element('file');
+const fileNameInput = element('file-name');
 const minimapCanvas = element('minimap-canvas');
 const timeRange = element('time');
 const timeLabel = element('time-label');
@@ -180,6 +181,7 @@ function showMapInfo() {
     if (doc === null) {
         showInfo('No map.');
         document.title = 'A2 map editor';
+        fileNameInput.value = '';
         return;
     }
     const map = doc.map;
@@ -204,6 +206,9 @@ function showMapInfo() {
         map.contrast + '  ' + clockText(((map.time_in_minutes % 1440) + 1440) % 1440) +
         (author === '' ? '' : '  by ' + author) + (modified ? '  (not exported)' : ''));
     document.title = (modified ? '*' : '') + (name === '' ? state.fileName : name) + ' - A2 map editor';
+    if (document.activeElement !== fileNameInput) {
+        fileNameInput.value = state.fileName;
+    }
     // The time of day panel follows the map: undo, redo and the dialogs move its time.
     timeRange.value = String(Math.max(0, Math.min(96, idiv(map.time_in_minutes, 15))));
     timeLabel.textContent = clockText(((map.time_in_minutes % 1440) + 1440) % 1440);
@@ -225,7 +230,7 @@ function refreshCommands() {
     element('cut').disabled = noSelection;
     element('copy').disabled = noSelection;
     element('paste').disabled = !open || tools.clipboard === null;
-    for (const id of ['select', 'players', 'map-settings', 'export-full', 'export-simple', 'raise-all', 'lower-all',
+    for (const id of ['file-name', 'select', 'players', 'map-settings', 'export-full', 'export-simple', 'raise-all', 'lower-all',
         'randomize-tiles', 'randomize-heights']) {
         element(id).disabled = !open;
     }
@@ -255,6 +260,7 @@ function closeDocument() {
     state.doc = null;
     state.map = null;
     state.view = null;
+    state.fileName = '';
     state.renderError = null;
     g.mouseDownButton = 0;
     bindBars();
@@ -374,12 +380,20 @@ function exportBytes(simpleMode) {
     return bytes;
 }
 
+function normalizeFileName(raw) {
+    const trimmed = raw.trim();
+    if (trimmed === '') {
+        return 'map.alm';
+    }
+    return /\.alm$/i.test(trimmed) ? trimmed : trimmed + '.alm';
+}
+
 function exportMap(simpleMode) {
     const bytes = exportBytes(simpleMode);
     if (bytes === null) {
         return;
     }
-    const stem = state.fileName.replace(/\.[^.]*$/, '') || 'map';
+    const stem = state.fileName.trim().replace(/\.alm$/i, '') || 'map';
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
     link.download = stem + (simpleMode ? '-terrain' : '') + '.alm';
@@ -1405,6 +1419,31 @@ element('panel-toggle').addEventListener('click', togglePanel);
 element('new').addEventListener('click', newMap);
 element('open').addEventListener('click', openWithPrompt);
 fileInput.addEventListener('change', onFilePicked);
+let fileNameBeforeEdit = '';
+fileNameInput.addEventListener('focus', () => {
+    fileNameBeforeEdit = state.fileName;
+});
+fileNameInput.addEventListener('input', () => {
+    state.fileName = fileNameInput.value.trim();
+    showMapInfo();
+});
+fileNameInput.addEventListener('change', () => {
+    state.fileName = normalizeFileName(fileNameInput.value);
+    fileNameInput.value = state.fileName;
+    showMapInfo();
+});
+fileNameInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        fileNameInput.blur();
+    } else if (event.key === 'Escape') {
+        event.preventDefault();
+        state.fileName = fileNameBeforeEdit;
+        fileNameInput.value = state.fileName;
+        showMapInfo();
+        fileNameInput.blur();
+    }
+});
 element('export-full').addEventListener('click', () => exportMap(false));
 element('export-simple').addEventListener('click', () => exportMap(true));
 

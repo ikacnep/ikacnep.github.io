@@ -14,6 +14,7 @@
             <button id="new" title="Create a new map (Alt+N)">New</button>
             <button id="open" title="Open an existing map (Ctrl+O)">Open&hellip;</button>
             <input id="file" type="file" accept=".alm" hidden>
+            <input id="file-name" type="text" autocomplete="off" spellcheck="false" placeholder="map.alm" aria-label="Exported .alm file name" title="File name used when exporting .alm" disabled>
             <button id="export-full" title="Save the whole map, as the editor's Save does (Ctrl+S)">Export .alm</button>
             <button id="export-simple" title="Save the terrain alone, as the editor's Save Ripped map does">Export terrain only</button>
             <span class="sep"></span>
@@ -146,8 +147,8 @@
             <span class="slider"><input type="range" id="new-height" min="0" max="126" step="1" value="64">
                 <output id="new-height-value">64</output></span></div>
         <div class="field"><span></span>
-            <label class="check"><input type="checkbox" id="new-tiles"> Randomize &amp;tiles</label>
-            <label class="check"><input type="checkbox" id="new-alts"> Randomize &amp;alts</label></div>
+            <label class="check"><input type="checkbox" id="new-tiles"> Randomize tiles</label>
+            <label class="check"><input type="checkbox" id="new-alts"> Randomize alts</label></div>
         <menu><button value="ok">OK</button><button value="cancel">Cancel</button></menu>
     </form>
 </dialog>
@@ -186,7 +187,7 @@
     <form method="dialog" id="player-form">
         <p class="caption">Modify Player</p>
         <div class="players-grid">
-            <div class="field"><label for="player-list">Players List</label>
+            <div class="column"><label for="player-list">Players List</label>
                 <select id="player-list" size="7"></select></div>
             <fieldset class="current"><legend>Current Player</legend>
                 <div class="field"><label for="player-name">Name</label><input id="player-name" maxlength="31" autocomplete="off"></div>
@@ -195,11 +196,11 @@
                 <div class="field"><label for="player-money">Money</label><input id="player-money" type="number" min="0" max="2147483647" step="1" required></div>
                 <div class="field"><label for="player-color">Color</label><input id="player-color" type="number" min="0" max="15" step="1" required></div>
                 <label class="check"><input type="checkbox" id="player-quest"> Quest Kill Player</label>
-                <button type="button" id="player-diplomacy">Diplomacy &amp;relation...</button>
+                <button type="button" id="player-diplomacy">Diplomacy relation...</button>
             </fieldset>
         </div>
         <menu><button value="ok">OK</button><button value="cancel">Cancel</button>
-            <button type="button" id="player-add">&amp;Add player</button><button type="button" id="player-delete">&amp;Delete player</button></menu>
+            <button type="button" id="player-add">Add player</button><button type="button" id="player-delete">Delete player</button></menu>
     </form>
 </dialog>
 
