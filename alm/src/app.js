@@ -324,6 +324,14 @@ async function showDocument(doc, fileName) {
     state.originX = 0;
     state.originY = 0;
     state.view.onSize(384, 384, doc.map);
+    if (g.showTimeOfDay !== 0) {
+        updateTimeOfDay(doc.map.time_in_minutes);
+        recalcLighting(doc.map, 0, 0, 0, 0);
+        if (graphics !== null) {
+            reloadAllPalettes(graphics, assets);
+        }
+        copyLightToDyn(doc.map);
+    }
     measure();
     bindBars();
     refreshMessages();
@@ -1192,9 +1200,50 @@ function panBy(event) {
     pan = { x: event.clientX - dx, y: event.clientY - dy };
 }
 
+// A right-click on the canvas may open a modal <dialog> on pointerdown or pointerup before
+// Windows dispatches the matching contextmenu event, redirecting contextmenu onto the dialog.
+// Suppress that single contextmenu without blocking right-click inside dialogs afterwards.
+let suppressContextMenu = false;
+let suppressContextMenuTimer = 0;
+
+function armContextMenuSuppression() {
+    suppressContextMenu = true;
+    if (suppressContextMenuTimer !== 0) {
+        clearTimeout(suppressContextMenuTimer);
+        suppressContextMenuTimer = 0;
+    }
+}
+
+function releaseContextMenuSuppression() {
+    if (!suppressContextMenu) {
+        return;
+    }
+    if (suppressContextMenuTimer !== 0) {
+        clearTimeout(suppressContextMenuTimer);
+    }
+    suppressContextMenuTimer = setTimeout(() => {
+        suppressContextMenu = false;
+        suppressContextMenuTimer = 0;
+    }, 400);
+}
+
+window.addEventListener('contextmenu', (event) => {
+    if (suppressContextMenu) {
+        event.preventDefault();
+        suppressContextMenu = false;
+        if (suppressContextMenuTimer !== 0) {
+            clearTimeout(suppressContextMenuTimer);
+            suppressContextMenuTimer = 0;
+        }
+    }
+}, true);
+
 canvas.addEventListener('pointerdown', (event) => {
     // The middle button's own action on the page is the browser's autoscroll.
     event.preventDefault();
+    if (event.button === 2) {
+        armContextMenuSuppression();
+    }
     try {
         canvas.setPointerCapture(event.pointerId);
     } catch (error) {
@@ -1218,12 +1267,16 @@ const endPointer = (event) => {
     if (event.type !== 'lostpointercapture') {
         dispatchMouse(event);
     }
+    if (event.button === 2) {
+        releaseContextMenuSuppression();
+    }
 };
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('lostpointercapture', () => {
     pan = null;
     canvas.classList.remove('panning');
+    releaseContextMenuSuppression();
     releaseMouse();
 });
 canvas.addEventListener('pointerleave', () => {
